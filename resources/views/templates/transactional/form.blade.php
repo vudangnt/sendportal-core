@@ -463,7 +463,7 @@
         }
 
         $.ajax({
-            url: "{{ route('sendportal.templates.market.design', '') }}/" + pendingImportId,
+            url: "{{ route('sendportal.templates.market.design', ['id' => '__id__']) }}".replace('__id__', pendingImportId),
             type: 'GET',
             success: function() { $('#import-preview').html('<div class="text-center text-muted py-2"><i class="fas fa-check-circle text-success fa-2x mb-2"></i><br>{{ __("Template design ready to import") }}</div>'); },
             error: function() { $('#import-preview').html('<div class="text-center text-danger py-2">{{ __("Could not load preview") }}</div>'); }
@@ -481,7 +481,7 @@
         btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> {{ __("Importing...") }}');
 
         $.ajax({
-            url: "{{ route('sendportal.templates.market.design', '') }}/" + pendingImportId,
+            url: "{{ route('sendportal.templates.market.design', ['id' => '__id__']) }}".replace('__id__', pendingImportId),
             type: 'GET',
             success: function(response) {
                 var designJson = typeof response.data_json === 'string' ? JSON.parse(response.data_json) : response.data_json;

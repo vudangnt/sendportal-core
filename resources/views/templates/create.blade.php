@@ -570,7 +570,7 @@
 
             // Load preview
             $.ajax({
-                url: "{{ route('sendportal.templates.market.design', '') }}/" + pendingImportId,
+                url: "{{ route('sendportal.templates.market.design', ['id' => '__id__']) }}".replace('__id__', pendingImportId),
                 type: 'GET',
                 success: function(response) {
                     // Try to show a basic preview from the template
@@ -596,7 +596,7 @@
             btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> {{ __("Importing...") }}');
 
             $.ajax({
-                url: "{{ route('sendportal.templates.market.design', '') }}/" + pendingImportId,
+                url: "{{ route('sendportal.templates.market.design', ['id' => '__id__']) }}".replace('__id__', pendingImportId),
                 type: 'GET',
                 success: function(response) {
                     var designJson = typeof response.data_json === 'string' ? JSON.parse(response.data_json) : response.data_json;

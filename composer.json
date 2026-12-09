@@ -8,9 +8,9 @@
     "require": {
         "php": "^7.3 || ^8.0",
         "ext-json": "*",
-        "aws/aws-sdk-php-laravel": "^3.6",
+        "aws/aws-sdk-php-laravel": "^3.11",
         "guzzlehttp/guzzle": "^7.0",
-        "illuminate/support": "^11.0",
+        "illuminate/support": "^12.0",
         "kriswallsmith/buzz": "^1.2",
         "mailgun/mailgun-php": "^3.2",
         "mailjet/mailjet-apiv3-php": "^1.5",
@@ -23,7 +23,7 @@
         "wildbit/postmark-php": "^4.0"
     },
     "require-dev": {
-        "orchestra/testbench": "^9.0",
+        "orchestra/testbench": "^10.0",
         "phpunit/phpunit": "^9.0",
         "roave/security-advisories": "dev-master"
     },
