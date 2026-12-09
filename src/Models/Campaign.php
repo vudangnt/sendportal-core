@@ -31,6 +31,7 @@ use Sendportal\Base\Segments\SegmentRuleMismatchException;
  * @property string|null $from_name
  * @property string|null $from_email
  * @property string|null $reply_to_email
+ * @property string|null $exclude_emails
  * @property bool $is_open_tracking
  * @property bool $is_click_tracking
  * @property int|null $open_count
