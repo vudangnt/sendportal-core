@@ -4,73 +4,71 @@ namespace Sendportal\Base\Adapters;
 
 use Illuminate\Support\Arr;
 use Sendportal\Base\Services\Messages\MessageTrackingOptions;
-use Swift_Mailer;
-use Swift_Message;
-use Swift_SmtpTransport;
-use Swift_TransportException;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mailer\Transport\Dsn;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
+use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransportFactory;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
 
+/**
+ * SMTP through Symfony Mailer (SwiftMailer is gone from Laravel 9). Ported from upstream
+ * mettle/sendportal-core 2e23d9a, keeping this fork's attachments guard and reply-to.
+ */
 class SmtpAdapter extends BaseMailAdapter
 {
-    /** @var Swift_Mailer */
-    protected $client;
-
-    /** @var Swift_SmtpTransport */
+    /** @var EsmtpTransport */
     protected $transport;
 
     public function send(string $fromEmail, string $fromName, string $toEmail, string $subject, MessageTrackingOptions $trackingOptions, string $content, array $attachments = [], ?string $replyTo = null): string
     {
         $this->guardAttachments($attachments);
 
-        $failedRecipients = [];
+        // A TransportException is deliberately not caught. SwiftMailer's version swallowed
+        // it and returned '-1', which callers read as a message id, so failed sends were
+        // stamped sent_at. The other adapters let failures propagate too.
+        $sentMessage = $this->resolveTransport()->send(
+            $this->resolveMessage($subject, $content, $fromEmail, $fromName, $toEmail, $replyTo)
+        );
 
-        try {
-            $result = $this->resolveClient()->send($this->resolveMessage($subject, $content, $fromEmail, $fromName, $toEmail, $replyTo), $failedRecipients);
-        } catch (Swift_TransportException $e) {
-            return $this->resolveMessageId(0);
-        }
-
-        return $this->resolveMessageId($result);
+        return $this->resolveMessageId($sentMessage);
     }
 
-    protected function resolveClient(): Swift_Mailer
-    {
-        if ($this->client) {
-            return $this->client;
-        }
-
-        $this->client = new Swift_Mailer($this->resolveTransport());
-
-        return $this->client;
-    }
-
-    protected function resolveTransport(): Swift_SmtpTransport
+    protected function resolveTransport(): EsmtpTransport
     {
         if ($this->transport) {
             return $this->transport;
         }
 
-        $this->transport = new Swift_SmtpTransport(
-            Arr::get($this->config, 'host'),
-            Arr::get($this->config, 'port'),
-            Arr::get($this->config, 'encryption')
+        $encryption = Arr::get($this->config, 'encryption');
+
+        $scheme = ! is_null($encryption) && $encryption === 'tls'
+            ? ((Arr::get($this->config, 'port') == 465) ? 'smtps' : 'smtp')
+            : 'smtp';
+
+        $dsn = new Dsn(
+            $scheme,
+            (string) Arr::get($this->config, 'host'),
+            Arr::get($this->config, 'username'),
+            Arr::get($this->config, 'password'),
+            Arr::get($this->config, 'port') !== null ? (int) Arr::get($this->config, 'port') : null
         );
 
-        $this->transport->setUsername(Arr::get($this->config, 'username'));
-        $this->transport->setPassword(Arr::get($this->config, 'password'));
-        $this->transport->setAuthMode('login');
+        $this->transport = (new EsmtpTransportFactory())->create($dsn);
 
         return $this->transport;
     }
 
-    protected function resolveMessage(string $subject, string $content, string $fromEmail, string $fromName, string $toEmail, ?string $replyTo = null): Swift_Message
+    protected function resolveMessage(string $subject, string $content, string $fromEmail, string $fromName, string $toEmail, ?string $replyTo = null): Email
     {
-        $msg = new Swift_Message($subject, $content, 'text/html');
-
-        $msg->setTo($toEmail);
-        $msg->setFrom($fromEmail, $fromName);
+        $msg = (new Email())
+            ->from(new Address($fromEmail, $fromName))
+            ->to($toEmail)
+            ->subject($subject)
+            ->html($content);
 
         if ($replyTo !== null && trim($replyTo) !== '') {
-            $msg->setReplyTo($replyTo);
+            $msg->replyTo($replyTo);
         }
 
         return $msg;
@@ -78,6 +76,6 @@ class SmtpAdapter extends BaseMailAdapter
 
     protected function resolveMessageId($result): string
     {
-        return ($result == 1) ? strval($result) : '-1';
+        return ($result instanceof SentMessage) ? $result->getMessageId() : '-1';
     }
 }

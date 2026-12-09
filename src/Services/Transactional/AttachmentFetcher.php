@@ -79,7 +79,10 @@ class AttachmentFetcher
                 );
 
                 $path = self::DISK_DIR . '/' . $batch . '/' . Str::uuid()->toString();
-                Storage::put($path, $file['body']);
+                // Flysystem 3 (Laravel 9+) returns false on a failed write instead of throwing.
+                if (! Storage::put($path, $file['body'])) {
+                    throw new RuntimeException('Could not store attachment ' . $i . ' on disk.');
+                }
 
                 $totalBytes += $file['size'];
                 $stored[] = [
