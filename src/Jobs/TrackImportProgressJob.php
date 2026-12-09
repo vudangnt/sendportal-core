@@ -52,7 +52,9 @@ class TrackImportProgressJob implements ShouldQueue
             return null;
         }
 
-        $elapsed = now()->diffInSeconds($startTime);
+        // Carbon 3 (Laravel 11+) returns a signed float; ask for the absolute value and
+        // whole seconds so the zero guard below still holds.
+        $elapsed = (int) now()->diffInSeconds($startTime, true);
         
         // Tránh lỗi division by zero khi elapsed = 0
         if ($elapsed === 0) {

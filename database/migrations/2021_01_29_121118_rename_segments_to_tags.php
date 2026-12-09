@@ -51,10 +51,7 @@ class RenameSegmentsToTags extends Migration
 
     protected function listTableForeignKeys(string $table): array
     {
-        $conn = Schema::getConnection()->getDoctrineSchemaManager();
-
-        return array_map(function ($key) {
-            return $key->getName();
-        }, $conn->listTableForeignKeys($table));
+        // Was Doctrine's listTableForeignKeys(), which Laravel 11 no longer ships.
+        return array_column(Schema::getForeignKeys($table), 'name');
     }
 }

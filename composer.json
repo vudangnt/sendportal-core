@@ -9,9 +9,8 @@
         "php": "^7.3 || ^8.0",
         "ext-json": "*",
         "aws/aws-sdk-php-laravel": "^3.6",
-        "doctrine/dbal": "^3.0",
         "guzzlehttp/guzzle": "^7.0",
-        "illuminate/support": "^10.0",
+        "illuminate/support": "^11.0",
         "kriswallsmith/buzz": "^1.2",
         "mailgun/mailgun-php": "^3.2",
         "mailjet/mailjet-apiv3-php": "^1.5",
@@ -19,12 +18,12 @@
         "postal/postal": "^1.0",
         "rap2hpoutre/fast-excel": "^5.4",
         "sendgrid/sendgrid": "^7.9",
-        "symfony/mailer": "^6.0",
-        "symfony/mime": "^6.0",
+        "symfony/mailer": "^7.0",
+        "symfony/mime": "^7.0",
         "wildbit/postmark-php": "^4.0"
     },
     "require-dev": {
-        "orchestra/testbench": "^8.0",
+        "orchestra/testbench": "^9.0",
         "phpunit/phpunit": "^9.0",
         "roave/security-advisories": "dev-master"
     },
