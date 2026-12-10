@@ -34,7 +34,8 @@ class RelayMessage
                 $messageOptions->getTrackingOptions(),
                 $mergedContent,
                 $messageOptions->getAttachments(),
-                $messageOptions->getReplyTo()
+                $messageOptions->getReplyTo(),
+                $messageOptions->getHeaders()
             );
     }
 }

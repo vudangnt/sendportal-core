@@ -104,6 +104,13 @@ class DispatchMessage
             ->setSubject($message->subject)
             ->setTrackingOptions($trackingOptions);
 
+        // RFC 8058 one-click unsubscribe (required by Gmail/Yahoo for bulk mail). The URL is the
+        // same as the in-body unsubscribe page: GET shows the page, POST unsubscribes at once.
+        $unsubscribeUrl = route('sendportal.subscriptions.unsubscribe', $message->hash);
+        if ($message->subscriber_id && MessageOptions::isSafeListUnsubscribeUrl($unsubscribeUrl)) {
+            $messageOptions->setListUnsubscribe($unsubscribeUrl, true);
+        }
+
         $messageId = $this->relayMessage->handle($mergedContent, $messageOptions, $emailService);
 
         Log::info('Message has been dispatched.', ['message_id' => $messageId]);

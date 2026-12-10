@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sendportal\Base\Http\Requests\Api;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Sendportal\Base\Services\Messages\MessageOptions;
 use Sendportal\Base\Services\Transactional\AttachmentFetcher;
 
 class SendTransactionalEmailRequest extends FormRequest
@@ -57,6 +58,21 @@ class SendTransactionalEmailRequest extends FormRequest
             'tracking.click' => 'nullable|boolean',
 
             'metadata' => 'nullable|array',
+
+            // Caller's own opt-out link, sent as an RFC 8058 List-Unsubscribe header.
+            // one_click=true promises the URL unsubscribes on a bare POST (no page, no login).
+            'list_unsubscribe' => 'nullable|array',
+            'list_unsubscribe.url' => [
+                'required_with:list_unsubscribe',
+                'string',
+                'max:' . MessageOptions::LIST_UNSUBSCRIBE_URL_MAX,
+                static function (string $attribute, $value, \Closure $fail) {
+                    if (! is_string($value) || ! MessageOptions::isSafeListUnsubscribeUrl($value)) {
+                        $fail('The list_unsubscribe.url must be a plain https URL.');
+                    }
+                },
+            ],
+            'list_unsubscribe.one_click' => 'nullable|boolean',
         ];
     }
 }

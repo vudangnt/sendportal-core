@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sendportal\Base\Http\Controllers\Subscriptions;
 
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 use Sendportal\Base\Http\Controllers\Controller;
 use Sendportal\Base\Http\Requests\SubscriptionToggleRequest;
@@ -37,6 +38,36 @@ class SubscriptionsController extends Controller
         }
 
         return view('sendportal::subscriptions.unsubscribe', compact('message'));
+    }
+
+    /**
+     * RFC 8058 one-click unsubscribe, POSTed by the mail client (Gmail/Yahoo "Unsubscribe").
+     * Unsubscribes at once with no confirmation page. An earlier reason (bounce, complaint) is kept.
+     */
+    public function unsubscribeOneClick(string $messageHash): Response
+    {
+        if (!preg_match('/^[a-f0-9-]{36}$/i', $messageHash)) {
+            abort(404);
+        }
+
+        $message = Message::with('subscriber')->where('hash', $messageHash)->first();
+        if (!$message || !$message->subscriber) {
+            abort(404);
+        }
+
+        if (!$message->unsubscribed_at) {
+            $message->unsubscribed_at = now();
+            $message->save();
+        }
+
+        $subscriber = $message->subscriber;
+        if (!$subscriber->unsubscribed_at) {
+            $subscriber->unsubscribed_at = now();
+            $subscriber->unsubscribe_event_id = UnsubscribeEventType::MANUAL_BY_SUBSCRIBER;
+            $subscriber->save();
+        }
+
+        return response(__('You have been successfully removed from the mailing list.'), 200);
     }
 
     /**

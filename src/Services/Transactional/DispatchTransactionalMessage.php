@@ -59,7 +59,12 @@ class DispatchTransactionalMessage
                 ->setFromName((string) $message->from_name)
                 ->setSubject($message->subject)
                 ->setTrackingOptions($trackingOptions)
-                ->setAttachments($this->loadAttachments($payload));
+                ->setAttachments($this->loadAttachments($payload))
+                // The caller's own opt-out link (validated as https by SendTransactionalEmailRequest).
+                ->setListUnsubscribe(
+                    $payload['list_unsubscribe']['url'] ?? null,
+                    (bool) ($payload['list_unsubscribe']['one_click'] ?? false)
+                );
 
             $messageId = $this->relayMessage->handle($body, $options, $emailService);
 

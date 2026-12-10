@@ -21,8 +21,11 @@ interface MailAdapterInterface
      * @param string|null $replyTo
      *        Optional Reply-To address. Subscriber replies are delivered here instead of
      *        the From address. Null means no Reply-To header (provider default).
+     * @param array<string, string> $headers
+     *        Extra headers, e.g. List-Unsubscribe / List-Unsubscribe-Post (RFC 8058).
+     *        Values are pre-validated by MessageOptions. Adapters that cannot set them may ignore them.
      *
      * @return string
      */
-    public function send(string $fromEmail, string $fromName, string $toEmail, string $subject, MessageTrackingOptions $trackingOptions, string $content, array $attachments = [], ?string $replyTo = null): string;
+    public function send(string $fromEmail, string $fromName, string $toEmail, string $subject, MessageTrackingOptions $trackingOptions, string $content, array $attachments = [], ?string $replyTo = null, array $headers = []): string;
 }

@@ -22,6 +22,10 @@ class WebRoutes
                 ) {
                     $subscriptionController->get('unsubscribe/{messageHash}', 'SubscriptionsController@unsubscribe')
                         ->name('unsubscribe');
+                    // RFC 8058 one-click: mail clients POST here with no cookies or CSRF token.
+                    $subscriptionController->post('unsubscribe/{messageHash}', 'SubscriptionsController@unsubscribeOneClick')
+                        ->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class)
+                        ->name('unsubscribe.one-click');
                     $subscriptionController->get(
                         'subscribe/{messageHash}',
                         'SubscriptionsController@subscribe'
